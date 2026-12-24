@@ -139,8 +139,8 @@ async function downloadWithRetry(url, destPath, retries = 2) {
   }
 }
 
-async function fetchChecksums(tag) {
-  const url = `https://github.com/${REPO}/releases/download/${tag}/SHA256SUMS.txt`;
+async function fetchChecksums() {
+  const url = `https://github.com/${REPO}/releases/latest/download/SHA256SUMS.txt`;
   try {
     const res = await httpsGet(url);
     const chunks = [];
@@ -376,9 +376,11 @@ async function downloadBinary() {
   fs.mkdirSync(installDir, { recursive: true });
 
   // Try to fetch checksums
-  const checksums = await fetchChecksums("latest");
+  const checksums = await fetchChecksums();
   if (checksums) {
     console.log(`${DIM}SHA256 checksums found — will verify after download${RESET}`);
+  } else {
+    console.log(`${YELLOW}Could not fetch SHA256SUMS.txt — download will not be verified${RESET}`);
   }
 
   let file = platInfo.file;
